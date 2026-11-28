@@ -1,5 +1,7 @@
 name: Exact-source native guest acceptance
 on:
+  push:
+    branches: [execution/native-exact-20261128-02cf8dc3]
   workflow_dispatch:
     inputs:
       pinned_web_url:
@@ -23,14 +25,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   accept:
-    if: github.ref != 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') ||
+      (github.event_name == 'push' && github.event.created == true && github.ref == 'refs/heads/execution/native-exact-20261128-02cf8dc3')
     runs-on: macos-latest
     timeout-minutes: 90
     env:
       CANDIDATE_SHA: 02cf8dc342de36ad8e229f6537d5ea10c0a0dfc0
-      PINNED_WEB_URL: ${{ inputs.pinned_web_url }}
-      EVIDENCE_CERTIFICATE: ${{ inputs.evidence_certificate }}
-      DEVICE_FAMILY: ${{ inputs.device_family }}
+      PINNED_WEB_URL: ${{ inputs.pinned_web_url || 'https://4a1a288c.karma-community.pages.dev' }}
+      EVIDENCE_CERTIFICATE: ${{ inputs.evidence_certificate || vars.KC_NATIVE_EVIDENCE_CERTIFICATE }}
+      DEVICE_FAMILY: ${{ inputs.device_family || 'iPad' }}
       EAS_BUILD_GIT_COMMIT_HASH: 02cf8dc342de36ad8e229f6537d5ea10c0a0dfc0
       EXPO_PUBLIC_GIT_COMMIT_SHA: 02cf8dc342de36ad8e229f6537d5ea10c0a0dfc0
       KC_E2E_BUILD: '1'
