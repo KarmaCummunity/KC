@@ -1,0 +1,13 @@
+name: Native DEV trigger mechanics probe
+on:
+  push:
+    branches: [launch/native-trigger-mechanics-probe]
+permissions: {}
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/launch/native-trigger-mechanics-probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: No-secret non-native trigger proof
+        run: printf '%s\n' 'Dedicated non-default push trigger works; no native build, storage, or secrets used.'
