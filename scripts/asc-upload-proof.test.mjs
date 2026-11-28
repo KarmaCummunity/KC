@@ -4,8 +4,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { main } from './asc-auto-candidate.mjs';
-import { readUploadProof } from './asc-upload-proof.mjs';
+import { main, readUploadProof } from './asc-auto-candidate.mjs';
 import { createHash } from 'node:crypto';
 const source = 'a'.repeat(40);
 const record = { upload_run_id: 7, source_sha: source, build_number: '50' };
