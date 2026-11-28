@@ -80,3 +80,9 @@ Never `supabase db reset` against shared remotes. Never edit already-applied mig
 | TestFlight / Play **internal** dispatch | Maintainer with secrets access (agents may prepare; human triggers if policy requires) |
 | Scheduled gated dev → main → kc-prod | Owner authorized 2026-11-19; mandatory gates and current #2509 safety hold still apply |
 | Public store review/publication, manual main/prod actions | **Nave**, separate approval |
+
+### Exact iOS upload proof for automatic review qualification
+
+The qualification CLI requires one successful `Record exact PROD iOS upload` job and proof step from the selected upload run. It reads only that job's bounded log, extracts one anchored candidate marker, and matches PROD backend, source SHA and build number. A green wrapper, failed/skipped job, echoed command, unavailable log or ambiguous/mismatched proof cannot qualify. Android failure does not invalidate independent iOS success.
+
+Regression coverage: `node --test scripts/asc-*.test.mjs` includes the actual qualification entrypoint with local git fixtures and mocked read-only API results. Tests do not upload, submit, publish or establish physical-device acceptance. Existing source ancestry, reviewed notes, exact physical candidate and manual release gates remain required.

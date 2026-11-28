@@ -4,6 +4,7 @@ import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readUploadProof } from './asc-upload-proof.mjs';
 
 /** Reject stale, simulated, failed or unrelated evidence before submission credentials are used. */
 export function qualifyCandidate({ record, currentNotesHash, sourceOnMain, runs, uploadProof }) {
@@ -26,7 +27,7 @@ export function qualifyCandidate({ record, currentNotesHash, sourceOnMain, runs,
   return { version: record.version, buildNumber: record.build_number, sourceSha: record.source_sha };
 }
 
-async function main(env = process.env) {
+export async function main(env = process.env, fetchImpl = fetch) {
   const recordPath = 'docs/release/asc-qualified-candidate.json';
   const changed = execFileSync('git', ['diff', '--name-only', 'HEAD^', 'HEAD'], { encoding: 'utf8' }).trim().split('\n');
   if (!existsSync(recordPath) || !changed.includes(recordPath)) {
@@ -39,17 +40,18 @@ async function main(env = process.env) {
   if (/^[a-f0-9]{40}$/.test(record.source_sha ?? '')) {
     try { execFileSync('git', ['merge-base', '--is-ancestor', record.source_sha, 'HEAD']); sourceOnMain = true; } catch { /* fail closed below */ }
   }
-  const branchResponse = await fetch('https://api.github.com/repos/KarmaCummunity/KC/branches/main', { headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}` } });
+  const branchResponse = await fetchImpl('https://api.github.com/repos/KarmaCummunity/KC/branches/main', { headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}` } });
   if (!branchResponse.ok || (await branchResponse.json()).commit?.sha !== env.CANDIDATE_COMMIT) throw new Error('Candidate qualification commit is not current main');
   const runs = [];
   for (const runId of [record.upload_run_id]) {
     if (!Number.isSafeInteger(runId)) throw new Error('Invalid evidence/upload run id');
-    const response = await fetch(`https://api.github.com/repos/KarmaCummunity/KC/actions/runs/${runId}`, {
+    const response = await fetchImpl(`https://api.github.com/repos/KarmaCummunity/KC/actions/runs/${runId}`, {
       headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
     });
     if (!response.ok) throw new Error(`Evidence run unavailable: ${response.status}`);
     runs.push(await response.json());
   }
+  const uploadProof = await readUploadProof(record, env, fetchImpl);
   const candidate = qualifyCandidate({ record, currentNotesHash, sourceOnMain, runs, uploadProof });
   appendFileSync(env.GITHUB_OUTPUT, `version=${candidate.version}\nbuild_number=${candidate.buildNumber}\nsource_sha=${candidate.sourceSha}\n`);
   console.log('Exact PROD candidate qualification passed. Public release stays MANUAL.');
