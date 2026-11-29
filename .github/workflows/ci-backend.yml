@@ -104,6 +104,14 @@ jobs:
       - name: Migrations apply on an empty database + pgTAP tests + seed loaders
         run: scripts/run-baseline-tests.sh
 
+      - name: Exact production-shaped schema and policy regression suite
+        run: |
+          set -euo pipefail
+          node scripts/production-scope.mjs materialize "$RUNNER_TEMP/kc-production-ci"
+          BASELINE_SCOPE=prod BASELINE_SCRATCH_DB=kc_production_check \
+            BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-production-ci/supabase/migrations" \
+            scripts/run-baseline-tests.sh
+
       - name: Provider identity hash reservation, concurrent commit and rollback
         timeout-minutes: 3
         run: |

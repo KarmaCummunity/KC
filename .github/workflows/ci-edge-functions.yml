@@ -42,3 +42,13 @@ jobs:
       - name: Run every *.test.ts
         if: ${{ !cancelled() }}
         run: deno test --allow-read
+
+      - name: Preserved production handlers type-check and tests
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          node scripts/production-scope.mjs materialize "$RUNNER_TEMP/kc-production-edge"
+          cd "$RUNNER_TEMP/kc-production-edge/supabase/functions"
+          deno check purge-deleted-accounts/index.ts reconcile-storage-orphans/index.ts process-post-media/index.ts
+          deno test --allow-read purge-deleted-accounts/handler.test.ts reconcile-storage-orphans/handler.test.ts process-post-media/handler.test.ts

@@ -160,13 +160,18 @@ jobs:
 
       # --use-api bundles server-side (no Docker); verify_jwt per function
       # comes from supabase/config.toml.
+      - name: Verify and stage explicit production function inputs
+        if: inputs.target == 'prod'
+        run: node scripts/production-scope.mjs materialize "$RUNNER_TEMP/kc-production-functions"
+
       - name: Deploy every function
         run: |
           set -euo pipefail
+          scope=(); if [ "$TARGET" = prod ]; then scope=(--workdir "$RUNNER_TEMP/kc-production-functions"); fi
           names=$(node scripts/edge-functions.mjs)
           for name in $names; do
             echo "::group::$name"
-            supabase functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" --use-api
+            supabase "${scope[@]}" functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" --use-api
             echo "::endgroup::"
           done
 

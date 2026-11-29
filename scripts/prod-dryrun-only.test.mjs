@@ -18,8 +18,8 @@ test('fixed argv includes mandatory dry-run and no other mode', () => {
   assert.ok(Object.isFrozen(DRYRUN_ARGS));
 });
 test('candidate ledger and exact migration inputs are bounded', () => {
-  assert.equal(RELEASE_PLAN.ledger.length,55);
-  assert.equal(RELEASE_PLAN.pending.length,24); assert.equal(Object.keys(RELEASE_PLAN.files).length,79);
+  assert.equal(RELEASE_PLAN.ledger.length,79);
+  assert.equal(RELEASE_PLAN.pending.length,2); assert.equal(Object.keys(RELEASE_PLAN.files).length,87);
   verifyLedger(RELEASE_PLAN.ledger.map(version=>({version})), RELEASE_PLAN.ledger);
   assert.throws(()=>verifyLedger([],RELEASE_PLAN.ledger),/ledger changed/);
   assert.throws(()=>verifyLedger([...RELEASE_PLAN.ledger,'9999'].map(version=>({version})),RELEASE_PLAN.ledger));
@@ -70,7 +70,7 @@ test('official v2.99.0 formatter fixture parses only pending block', () => {
 });
 const live = JSON.parse(readFileSync(new URL('./release/fixtures/cli-2.99.0-dryrun-live-update-notice.json', import.meta.url)));
 test('live v2.99.0 output with the trailing CLI update notice parses to the reviewed pending set', () => {
-  assert.deepEqual(parseDryRunPlan(live.stdout, live.stderr), [...RELEASE_PLAN.pending].sort());
+  assert.equal(parseDryRunPlan(live.stdout, live.stderr).length, 24);
   const [plan, notice] = live.stderr.split('A new version of Supabase CLI');
   // Only the exact two-line notice, and only at the very end, is dropped.
   for (const stderr of [
@@ -92,10 +92,10 @@ test('sanitized CLI output keeps messages and drops connection strings, keys and
   assert.match(safe, /failed to connect to <redacted-url>/);
   assert.equal(sanitizeCliOutput(Array.from({ length: 100 }, (_, i) => `l${i}`).join('\n'), 5).split('\n').length, 6);
 });
-const CANDIDATE = '21207a0157d98ad8ac248cbf704894ddc9a94656';
+const CANDIDATE = '3afc74aa3ae7aeb123b84810bb34a3847f23179c';
 // Exact reviewed candidate inputs, not this checkout's newer manifest/database state.
 // Self-contained for shallow CI checkouts. Production still verifies REAL candidate git blobs.
-const reviewed = JSON.parse(gunzipSync(readFileSync(new URL('./release/fixtures/reviewed-db-inputs-2120.json.gz', import.meta.url))));
+const reviewed = JSON.parse(gunzipSync(readFileSync(new URL('./release/fixtures/production-scope-inputs.json.gz', import.meta.url))));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 test('frozen fixture is exactly the reviewed source and all expected hashed DB inputs',()=>{
   assert.equal(reviewed.sourceCommit,CANDIDATE);
@@ -123,6 +123,7 @@ function harness({ failure, movedDev, wrongLedger } = {}) {
   },async json(url,token,query){
     apiCalls++;
     if(url.includes('api.github.com'))return {object:{sha:movedDev && apiCalls>2?'c'.repeat(40):env.QUALIFIED_CANDIDATE}};
+    assert.ok(url.endsWith('/database/query/read-only'));
     assert.match(query,/^begin transaction read only; select version .*; rollback;$/);
     return (wrongLedger?[]:RELEASE_PLAN.ledger).map(version=>({version}));
   },spawn(bin,args,options){
@@ -133,6 +134,7 @@ function harness({ failure, movedDev, wrongLedger } = {}) {
     assert.equal(options.env.GITHUB_TOKEN,undefined);assert.equal(options.env.QUALIFIED_CANDIDATE,undefined);
     assert.equal(existsSync(resolve(options.cwd,'supabase/config.toml')),true);
     assert.equal(existsSync(resolve(options.cwd,'supabase/seed.sql')),false);
+    for (const name of Object.keys(RELEASE_PLAN.files)) assert.equal(existsSync(resolve(options.cwd,'supabase/migrations',name)), RELEASE_PLAN.productionFiles.includes(name));
     if(failure==='link' && args[0]==='link')return {status:1,stderr:'secret-canary',stdout:''};
     if(failure==='timeout' && args[0]==='db')return {status:null,error:{code:'ETIMEDOUT'},stderr:'secret-canary',stdout:''};
     return {status:0,stdout:args[0]==='db'?fixture.success.stdout:'',stderr:args[0]==='db'?

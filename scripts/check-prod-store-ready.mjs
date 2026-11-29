@@ -29,9 +29,9 @@ import {
   supabaseProdReader,
 } from './check-prod-ledger.mjs';
 import {
-  loadAllowedManifest,
   listMigrationFiles,
   normalizeProdSchemaMode,
+  loadProdSchemaContext,
 } from './check-prod-schema-mode.mjs';
 import { ENABLED_VAR, PLATFORM_VARS, anyPlatformEnabledErrors } from './prod-store-build-gate.mjs';
 
@@ -113,7 +113,7 @@ export async function main(env, io = {}) {
     return 1;
   }
   const root = io.root ?? DEFAULT_ROOT;
-  const allowed = io.allowed ?? loadAllowedManifest(root);
+  const allowed = io.allowed ?? loadProdSchemaContext({ root, env }).allowed;
   const log = io.log ?? console;
 
   let ledgerResult;
