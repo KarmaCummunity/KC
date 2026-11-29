@@ -15,8 +15,8 @@ const fixture = () => {
 const mutate = (r, f) => { const p=join(r,SCOPE_PATH);const d=JSON.parse(readFileSync(p));f(d);writeFileSync(p,JSON.stringify(d)); };
 test('committed scope classifies exact bytes and keeps history plus only launch SQL',()=>{
   const s=readProductionScope(root);
-  assert.equal(s.production.length,81);
-  assert.deepEqual(s.production.filter(n=>n.slice(0,4)>'0093'),['0094_verified_edge_caller.sql','0097_post_read_visibility_gate.sql']);
+  assert.equal(s.production.length,80);
+  assert.deepEqual(s.production.filter(n=>n.slice(0,4)>'0093'),['0094_verified_edge_caller.sql']);
   assert.equal(checkProdSchemaMode(loadProdSchemaContext({root,env:{KC_PROD_SCHEMA_MODE:'baseline'}})).ok,true);
   assert.equal(checkProdSchemaMode(loadProdSchemaContext({root,env:{}})).ok,false);
 });
@@ -45,10 +45,11 @@ test('staged CLI inputs contain exact production migrations and preserved handle
     assert.throws(()=>materializeProduction({root,output:root}),/outside/);
   }finally{rmSync(resolve(d,'..'),{recursive:true,force:true});}
 });
-test('production SQL tests keep visibility and old handoff regressions and assert no deferred effects',()=>{
+test('production SQL tests keep old handoff regressions and assert no deferred effects',()=>{
  const tests=productionTests(root);
- for(const name of ['035_handoffs.sql','071_housing.sql','095_platform.sql','096_jobs.sql','134_post_read_visibility_gate.sql','production-preserves-policy.sql'])assert.ok(tests.some(p=>p.endsWith('/'+name)));
+ for(const name of ['035_handoffs.sql','071_housing.sql','095_platform.sql','096_jobs.sql','production-preserves-policy.sql'])assert.ok(tests.some(p=>p.endsWith('/'+name)));
  assert.ok(!tests.some(p=>p.endsWith('/136_deleted_user_keeps_counterpart_records.sql')));
+ assert.ok(!tests.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
 });
 test('frozen dry-run and schema/store selection share the exact production scope',async()=>{
  const { RELEASE_PLAN }=await import('./release/prod-dryrun-plan.mjs');
@@ -64,14 +65,14 @@ test('production pending count uses the scoped versions, not every DEV migration
  const { spawnSync } = process.getBuiltinModule('node:child_process');
  const rows=readProductionScope(root).production.filter(n=>n.slice(0,4)<='0093').map(n=>' '+n.slice(0,4)+' | '+n.slice(0,4)+' | ').join('\n');
  const result=spawnSync(process.execPath,['scripts/check-migration-drift.mjs','--count-pending'],{cwd:root,input:' Local | Remote | Time (UTC)\n'+rows,encoding:'utf8',env:{...process.env,TARGET:'prod',GITHUB_OUTPUT:''}});
- assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/pending=2/);assert.match(result.stdout,/fresh=false/);
+ assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/pending=1/);assert.match(result.stdout,/fresh=false/);
 });
 
 test('79-version compatibility assessment retains old scheduler assertions without selecting a rollout',()=>{
  const t=productionTests(root,true);
  assert.ok(t.some(p=>p.endsWith('/compatibility79/096_jobs.sql')));
  assert.ok(!t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
- assert.equal(readProductionScope(root).production.length,81);
+ assert.equal(readProductionScope(root).production.length,80);
 });
 
 test('pending count rejects an unknown deployment target',()=>{
@@ -80,11 +81,11 @@ test('pending count rejects an unknown deployment target',()=>{
  assert.notEqual(r.status,0);assert.match(r.stderr,/Unknown migration target/);
 });
 
-test('80-version assessment keeps verified caller assertions and the full no-args seed path',()=>{
+test('81-version research retains visibility assertions without selecting a rollout',()=>{
  const t=productionTests(root,false,true);
  assert.ok(t.some(p=>p.endsWith('/supabase/tests/096_jobs.sql')));
- assert.ok(!t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
+ assert.ok(t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
  const ci=readFileSync(join(root,'.github/workflows/ci-backend.yml'),'utf8');
- assert.match(ci,/BASELINE_COMPATIBILITY_80=true/);
+ assert.match(ci,/BASELINE_COMPATIBILITY_81=true/);
  assert.ok(!ci.includes('scripts/run-baseline-tests.sh "${tests[@]}"'));
 });

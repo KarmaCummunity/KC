@@ -2,7 +2,7 @@
 export const RELEASE_PLAN = {
   "project": "kdqtbdbzwvlugkhonexg",
   "manifestPath": "supabase/release/production-scope.json",
-  "manifestSha256": "8d2d8351f02ec8b08d5d59e46d6e3ed37ad244f66146c106e4e9e155a2a98539",
+  "manifestSha256": "cf0e715df50cd7a83951c2ff6689e9ea64b687f5543e11b8afcd7d785d41b442",
   "ledger": [
     "0001",
     "0002",
@@ -85,8 +85,7 @@ export const RELEASE_PLAN = {
     "0093"
   ],
   "pending": [
-    "0094_verified_edge_caller.sql",
-    "0097_post_read_visibility_gate.sql"
+    "0094_verified_edge_caller.sql"
   ],
   "files": {
     "0001_baseline.sql": "4298a10c083fd237c14843af5aad23eea909aee8f3bcdf8810ab80bc2e998083",
@@ -258,7 +257,6 @@ export const RELEASE_PLAN = {
     "0091_post_media_processing_activation.sql",
     "0092_employment_job_offer_fields.sql",
     "0093_user_devices_prune.sql",
-    "0094_verified_edge_caller.sql",
-    "0097_post_read_visibility_gate.sql"
+    "0094_verified_edge_caller.sql"
   ]
 };

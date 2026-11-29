@@ -19,7 +19,7 @@ test('fixed argv includes mandatory dry-run and no other mode', () => {
 });
 test('candidate ledger and exact migration inputs are bounded', () => {
   assert.equal(RELEASE_PLAN.ledger.length,79);
-  assert.equal(RELEASE_PLAN.pending.length,2); assert.equal(Object.keys(RELEASE_PLAN.files).length,87);
+  assert.equal(RELEASE_PLAN.pending.length,1); assert.equal(Object.keys(RELEASE_PLAN.files).length,87);
   verifyLedger(RELEASE_PLAN.ledger.map(version=>({version})), RELEASE_PLAN.ledger);
   assert.throws(()=>verifyLedger([],RELEASE_PLAN.ledger),/ledger changed/);
   assert.throws(()=>verifyLedger([...RELEASE_PLAN.ledger,'9999'].map(version=>({version})),RELEASE_PLAN.ledger));

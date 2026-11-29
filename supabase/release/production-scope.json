@@ -415,8 +415,8 @@
     },
     "0097_post_read_visibility_gate.sql": {
       "sha256": "ae120414789e5fe3eeb1f4f68db5a57cad1b18e22ab812f5bdeee5649ed796af",
-      "disposition": "production",
-      "reason": "Launch post read visibility and performance"
+      "disposition": "deferred",
+      "reason": "Post-read performance optimization deferred to preserve contiguous launch history; guest browsing uses existing RPCs"
     },
     "0098_deleted_user_keeps_counterpart_records.sql": {
       "sha256": "9f3713aa97c66ab669d21faae75891841d382217c57ee7ad09b7d39b5601a5d6",
