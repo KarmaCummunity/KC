@@ -66,3 +66,10 @@ test('production pending count uses the scoped versions, not every DEV migration
  const result=spawnSync(process.execPath,['scripts/check-migration-drift.mjs','--count-pending'],{cwd:root,input:' Local | Remote | Time (UTC)\n'+rows,encoding:'utf8',env:{...process.env,TARGET:'prod',GITHUB_OUTPUT:''}});
  assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/pending=2/);assert.match(result.stdout,/fresh=false/);
 });
+
+test('79-version compatibility assessment retains old scheduler assertions without selecting a rollout',()=>{
+ const t=productionTests(root,true);
+ assert.ok(t.some(p=>p.endsWith('/compatibility79/096_jobs.sql')));
+ assert.ok(!t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
+ assert.equal(readProductionScope(root).production.length,81);
+});
