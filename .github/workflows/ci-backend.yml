@@ -125,6 +125,19 @@ jobs:
             BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-existing79" \
             scripts/run-baseline-tests.sh
 
+      - name: Contiguous 80-version credential-only compatibility assessment (not rollout selection)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kc-contiguous80"
+          for migration in supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+            name="$(basename "$migration")"
+            if ((10#${name:0:4} <= 94)); then cp "$migration" "$RUNNER_TEMP/kc-contiguous80/"; fi
+          done
+          test "$(find "$RUNNER_TEMP/kc-contiguous80" -maxdepth 1 -name '*.sql' | wc -l)" -eq 80
+          mapfile -t tests < <(node scripts/production-scope-tests.mjs | grep -v '/134_post_read_visibility_gate.sql$')
+          BASELINE_SCRATCH_DB=kc_contiguous80_check BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-contiguous80" \
+            scripts/run-baseline-tests.sh "${tests[@]}"
+
       - name: Provider identity hash reservation, concurrent commit and rollback
         timeout-minutes: 3
         run: |

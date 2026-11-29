@@ -22,3 +22,6 @@ Policy-specific SQL tests under `tests/previous-policy` preserve the previous re
 ## Validation
 
 Repository script tests include staging, negative input, old-handler and planner-consistency cases. Backend CI builds both full DEV and production-shaped scratch databases. Edge CI type-checks and tests preserved production handlers. Migration SQL is immutable.
+
+
+The backend lane also assesses the unchanged79-version schema and a contiguous80-version credential-only alternative (through0094). These are compatibility experiments, not rollout selections. The79-version run preserves MAIN scheduler assertions. Both alternatives exclude only0097-specific assertions in addition to the same deferred-feature assertions. The80-version alternative avoids numbering gaps and retains verified caller isolation, while deferring the post-read performance change. Runtime latency and exact candidate qualification still matter.
