@@ -204,11 +204,16 @@ jobs:
 
       # db-connect-retry: retries only a failed connect to the pooler (no SQL ran);
       # Deploy 43502416446 / 43505342327 went red on a pooler timeout while kc-dev was healthy.
+      - name: Verify and stage explicit production inputs
+        if: inputs.target == 'prod'
+        run: node scripts/production-scope.mjs materialize "$RUNNER_TEMP/kc-production-inputs"
+
       - name: Count pending migrations
         id: pending
         run: |
           set -euo pipefail
-          node scripts/db-connect-retry.mjs -- supabase migration list --linked --yes | tee "$RUNNER_TEMP/migrations.txt"
+          scope=(); if [ "$TARGET" = prod ]; then scope=(--workdir "$RUNNER_TEMP/kc-production-inputs"); fi
+          node scripts/db-connect-retry.mjs -- supabase "${scope[@]}" migration list --linked --yes | tee "$RUNNER_TEMP/migrations.txt"
           node scripts/check-migration-drift.mjs --count-pending "$RUNNER_TEMP/migrations.txt"
 
       # D-228: refuse a prod push unless KC_PROD_SCHEMA_MODE allows this tree.
@@ -223,6 +228,7 @@ jobs:
         run: |
           set -euo pipefail
           flags=(--linked --yes)
+          if [ "$TARGET" = prod ]; then flags+=(--workdir "$RUNNER_TEMP/kc-production-inputs"); fi
           if [ "$TARGET" = dev ]; then flags+=(--include-all); fi
           node scripts/db-connect-retry.mjs -- supabase db push --dry-run "${flags[@]}"
 
@@ -230,6 +236,7 @@ jobs:
         run: |
           set -euo pipefail
           flags=(--linked --yes)
+          if [ "$TARGET" = prod ]; then flags+=(--workdir "$RUNNER_TEMP/kc-production-inputs"); fi
           if [ "$TARGET" = dev ]; then flags+=(--include-all); fi
           node scripts/db-connect-retry.mjs -- supabase db push "${flags[@]}"
 

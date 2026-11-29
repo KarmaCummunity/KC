@@ -107,9 +107,9 @@ export async function run(env = process.env, deps = {}) {
   const contents = new Map();
   for (const [name, digest] of Object.entries(RELEASE_PLAN.files)) {
     const bytes = blob(`supabase/migrations/${name}`);
-    must(sha256(bytes) === digest, 'migration bytes changed'); contents.set(name, bytes);
+    must(sha256(bytes) === digest, 'migration bytes changed'); if ((RELEASE_PLAN.productionFiles ?? Object.keys(RELEASE_PLAN.files)).includes(name)) contents.set(name, bytes);
   }
-  const rows = await json(`https://api.supabase.com/v1/projects/${RELEASE_PLAN.project}/database/query`,
+  const rows = await json(`https://api.supabase.com/v1/projects/${RELEASE_PLAN.project}/database/query/read-only`,
     env.SUPABASE_ACCESS_TOKEN,
     'begin transaction read only; select version from supabase_migrations.schema_migrations order by version; rollback;');
   verifyLedger(rows, RELEASE_PLAN.ledger);
@@ -130,7 +130,7 @@ export async function run(env = process.env, deps = {}) {
     must(JSON.stringify(found) === JSON.stringify([...RELEASE_PLAN.pending].sort()), 'CLI plan differs from reviewed forward set');
     const finalDev = await json('https://api.github.com/repos/KarmaCummunity/KC/git/ref/heads/dev', env.GITHUB_TOKEN);
     must(finalDev.object?.sha === candidate, 'DEV moved, requalify candidate');
-    verifyLedger(await json(`https://api.supabase.com/v1/projects/${RELEASE_PLAN.project}/database/query`,
+    verifyLedger(await json(`https://api.supabase.com/v1/projects/${RELEASE_PLAN.project}/database/query/read-only`,
       env.SUPABASE_ACCESS_TOKEN,
       'begin transaction read only; select version from supabase_migrations.schema_migrations order by version; rollback;'), RELEASE_PLAN.ledger);
     console.log(`Read-only plan passed: candidate ${candidate}, ${found.length} pending migrations`);

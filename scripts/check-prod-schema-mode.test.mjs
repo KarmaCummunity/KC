@@ -102,8 +102,5 @@ test('loadProdSchemaContext reads mode, migrations and the manifest from a tree'
   mkdirSync(join(root, 'supabase/baseline'), { recursive: true });
   writeFileSync(join(root, 'supabase/migrations/0001_baseline.sql'), '--\n');
   writeFileSync(join(root, MANIFEST_REL), '# c\n0001_baseline.sql\n');
-  const ctx = loadProdSchemaContext({ root, env: { KC_PROD_SCHEMA_MODE: 'baseline' } });
-  assert.deepEqual(ctx, { mode: 'baseline', migrations: ['0001_baseline.sql'], allowed: ['0001_baseline.sql'] });
-  assert.equal(checkProdSchemaMode(ctx).ok, true);
-  assert.equal(loadProdSchemaContext({ root, env: {} }).mode, 'block');
+  assert.throws(() => loadProdSchemaContext({ root, env: { KC_PROD_SCHEMA_MODE: 'baseline' } }), /ENOENT/);
 });

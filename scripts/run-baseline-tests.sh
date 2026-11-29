@@ -18,7 +18,7 @@ set -euo pipefail
 shopt -s nullglob
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly MIGRATIONS_DIR="$ROOT/supabase/migrations"
+readonly MIGRATIONS_DIR="${BASELINE_MIGRATIONS_DIR:-$ROOT/supabase/migrations}"
 readonly SHIM="$ROOT/supabase/baseline/local/supabase_shim.sql"
 readonly TESTS_DIR="$ROOT/supabase/tests"
 readonly SCRATCH_DB="${BASELINE_SCRATCH_DB:-kc_baseline_check}"
@@ -80,6 +80,11 @@ if (($# > 0)); then
   files=("$@")
 else
   files=("$TESTS_DIR"/*.sql)
+  if [[ "${BASELINE_SCOPE:-dev}" = prod ]]; then
+    mapfile -t files < <(node "$ROOT/scripts/production-scope-tests.mjs")
+  elif [[ "${BASELINE_SCOPE:-dev}" != dev ]]; then
+    echo "unknown baseline scope" >&2; exit 2
+  fi
 fi
 
 failed=0

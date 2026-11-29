@@ -139,3 +139,7 @@ playwright.config.*                         @navesarussi
 /scripts/*.test.mjs
 /scripts/ops/*.test.mjs
 /app/scripts/*.test.mjs
+
+# Explicit production release inputs and preserved policy handlers require owner review.
+/scripts/production-scope*.mjs              @navesarussi
+/supabase/release/                         @navesarussi

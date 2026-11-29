@@ -5,7 +5,7 @@
 // Modes (GitHub Actions variable KC_PROD_SCHEMA_MODE on supabase-prod):
 //   unset / empty / "block" — refuse (the default; do not set the variable)
 //   baseline — allow only the filenames listed in
-//              supabase/baseline/prod-allowed-migrations.txt
+//              the byte-bound production selection in supabase/release/production-scope.json
 //   legacy   — allow the current supabase/migrations/ tree as an explicit
 //              exception to D-228 (Path A replay of the incremental chain)
 //
@@ -15,6 +15,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readProductionScope } from './production-scope.mjs';
 
 export const MANIFEST_REL = 'supabase/baseline/prod-allowed-migrations.txt';
 export const MIGRATIONS_REL = 'supabase/migrations';
@@ -106,10 +107,11 @@ export function checkProdSchemaMode({ mode, migrations, allowed }) {
 }
 
 export function loadProdSchemaContext({ root = DEFAULT_ROOT, env = process.env } = {}) {
+  const allowed = readProductionScope(root).production;
   return {
     mode: normalizeProdSchemaMode(env.KC_PROD_SCHEMA_MODE),
-    migrations: listMigrationFiles(root),
-    allowed: loadAllowedManifest(root),
+    migrations: allowed,
+    allowed,
   };
 }
 

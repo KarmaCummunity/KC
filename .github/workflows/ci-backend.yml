@@ -104,6 +104,36 @@ jobs:
       - name: Migrations apply on an empty database + pgTAP tests + seed loaders
         run: scripts/run-baseline-tests.sh
 
+      - name: Exact production-shaped schema and policy regression suite
+        run: |
+          set -euo pipefail
+          node scripts/production-scope.mjs materialize "$RUNNER_TEMP/kc-production-ci"
+          BASELINE_SCOPE=prod BASELINE_SCRATCH_DB=kc_production_check \
+            BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-production-ci/supabase/migrations" \
+            scripts/run-baseline-tests.sh
+
+      - name: Existing 79-version schema compatibility assessment (not rollout selection)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kc-existing79"
+          for migration in supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+            name="$(basename "$migration")"
+            if ((10#${name:0:4} < 94)); then cp "$migration" "$RUNNER_TEMP/kc-existing79/"; fi
+          done
+          test "$(find "$RUNNER_TEMP/kc-existing79" -maxdepth 1 -name '*.sql' | wc -l)" -eq 79
+          BASELINE_SCOPE=prod BASELINE_COMPATIBILITY_79=true BASELINE_SCRATCH_DB=kc_existing79_check \
+            BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-existing79" \
+            scripts/run-baseline-tests.sh
+
+      - name: Prior 81-version alternative research (not rollout selection)
+        run: |
+          set -euo pipefail
+          cp -a "$RUNNER_TEMP/kc-production-ci" "$RUNNER_TEMP/kc-research81"
+          cp supabase/migrations/0097_post_read_visibility_gate.sql "$RUNNER_TEMP/kc-research81/supabase/migrations/"
+          BASELINE_SCOPE=prod BASELINE_COMPATIBILITY_81=true BASELINE_SCRATCH_DB=kc_research81_check \
+            BASELINE_MIGRATIONS_DIR="$RUNNER_TEMP/kc-research81/supabase/migrations" \
+            scripts/run-baseline-tests.sh
+
       - name: Provider identity hash reservation, concurrent commit and rollback
         timeout-minutes: 3
         run: |
