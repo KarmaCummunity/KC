@@ -73,3 +73,9 @@ test('79-version compatibility assessment retains old scheduler assertions witho
  assert.ok(!t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
  assert.equal(readProductionScope(root).production.length,81);
 });
+
+test('pending count rejects an unknown deployment target',()=>{
+ const {spawnSync}=process.getBuiltinModule('node:child_process');
+ const r=spawnSync(process.execPath,['scripts/check-migration-drift.mjs','--count-pending'],{cwd:root,input:' Local | Remote | Time (UTC)\n',encoding:'utf8',env:{...process.env,TARGET:'production',GITHUB_OUTPUT:''}});
+ assert.notEqual(r.status,0);assert.match(r.stderr,/Unknown migration target/);
+});
