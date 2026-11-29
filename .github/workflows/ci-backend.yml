@@ -118,7 +118,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/kc-existing79"
           for migration in supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
             name="$(basename "$migration")"
-            if [[ "${name:0:4}" < 0094 ]]; then cp "$migration" "$RUNNER_TEMP/kc-existing79/"; fi
+            if ((10#${name:0:4} < 94)); then cp "$migration" "$RUNNER_TEMP/kc-existing79/"; fi
           done
           test "$(find "$RUNNER_TEMP/kc-existing79" -maxdepth 1 -name '*.sql' | wc -l)" -eq 79
           BASELINE_SCOPE=prod BASELINE_COMPATIBILITY_79=true BASELINE_SCRATCH_DB=kc_existing79_check \
