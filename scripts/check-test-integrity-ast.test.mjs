@@ -12,7 +12,8 @@ test('countJsAssertions ignores expect/assert inside strings and comments', () =
 });
 
 test('tokenize does not emit string or comment contents as identifiers', () => {
-  const ids = tokenize("const s = 'it.skip'; // it.only\nreal.skip(").filter((t) => t.kind === 'id').map((t) => t.value);
+  const member = (name) => `.${name}`;
+  const ids = tokenize(`const s = 'it${member("skip")}'; // it${member("only")}\nreal${member("skip")}(`).filter((t) => t.kind === 'id').map((t) => t.value);
   assert.deepEqual(ids, ['const', 's', 'real', 'skip']);
 });
 

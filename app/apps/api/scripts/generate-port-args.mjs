@@ -46,6 +46,7 @@ const checker = program.getTypeChecker();
 
 /** Named object shapes, written once: printed type name -> shape. */
 const types = {};
+const reservedTypeNames = new Set();
 const refOfType = new Map();
 
 function unionShape(members, depth) {
@@ -114,9 +115,9 @@ function shapeOf(type, depth = 0) {
   const existing = refOfType.get(type);
   if (existing) return { ref: existing };
   let ref = name;
-  for (let suffix = 2; ref in types; suffix += 1) ref = `${name}#${suffix}`;
+  for (let suffix = 2; reservedTypeNames.has(ref); suffix += 1) ref = `${name}#${suffix}`;
   refOfType.set(type, ref);
-  types[ref] = 'unknown'; // placeholder while the type is being described (recursion)
+  reservedTypeNames.add(ref); // Reserve the name before describing a recursive type.
   types[ref] = objectShape(type, depth);
   return { ref };
 }
@@ -167,7 +168,7 @@ function generate() {
     ports[portName] = methods;
   }
   const sortedTypes = Object.fromEntries(Object.entries(types).sort(([a], [b]) => a.localeCompare(b)));
-  return `${JSON.stringify({ ports, types: sortedTypes, typedMethods: typedMethods.sort() }, null, 1)}\n`;
+  return `${JSON.stringify({ ports, types: sortedTypes, typedMethods: typedMethods.sort((a, b) => a.localeCompare(b)) }, null, 1)}\n`;
 }
 
 const generated = generate();

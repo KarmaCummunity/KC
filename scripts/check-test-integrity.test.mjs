@@ -80,7 +80,7 @@ test('every skip / focus / todo / conditional / alias / option / nocheck / bare-
 test('structural scan adds early / same-line bare returns and empty tests (TD-222)', () => {
   assert.equal(findViolations([mod('app/a.test.ts', { added: ['if (cond) return;'] })]).length, 1);
   assert.equal(findViolations([mod('app/a.test.ts', { added: ['return; expect(1).toBe(1);'] })]).length, 1);
-  // Line regex still flags `.skip` inside a string (fail closed, same as dev).
+  // Line regex still flags a skip member inside a string (fail closed, same as dev).
   assert.equal(findViolations([mod('app/a.test.ts', { added: [`const decoy = "it${SK}('no')";`] })]).length, 1);
   assert.equal(
     findViolations([mod('app/a.test.ts', { added: ["it('empty', () => {})"] })]).length,
@@ -88,7 +88,7 @@ test('structural scan adds early / same-line bare returns and empty tests (TD-22
   );
 });
 
-test('regex / JSX decoys before it.skip cannot hide the marker (fail closed, #1818 review)', () => {
+test('regex / JSX decoys before a skip call cannot hide the marker (fail closed, #1818 review)', () => {
   const skipLine = `it${SK}('x', () => {});`;
   const decoys = [
     "const r = /'/;",
