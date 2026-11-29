@@ -23,6 +23,7 @@
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readProductionScope } from './production-scope.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MIGRATIONS_DIR = join(__dirname, '..', 'supabase', 'migrations');
@@ -145,7 +146,10 @@ function main() {
     process.exit(2);
   }
 
-  const localVersions = readLocalVersions(DEFAULT_MIGRATIONS_DIR);
+  if (process.env.TARGET && !['dev','prod'].includes(process.env.TARGET)) throw new Error('Unknown migration target');
+  const localVersions = process.env.TARGET === 'prod'
+    ? readProductionScope(join(__dirname, '..')).production.map(name => name.slice(0, 4))
+    : readLocalVersions(DEFAULT_MIGRATIONS_DIR);
   // --count-pending: report how many migrations `db push` will apply (deploy-db.yml).
   if (process.argv.includes('--count-pending')) {
     // fresh=true: the remote ledger is empty (a new or rebuilt database), so deploy-db.yml

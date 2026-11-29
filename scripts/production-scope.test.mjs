@@ -59,3 +59,10 @@ test('frozen dry-run and schema/store selection share the exact production scope
  const { createHash }=await import('node:crypto');
  assert.equal(RELEASE_PLAN.manifestSha256,createHash('sha256').update(readFileSync(join(root,SCOPE_PATH))).digest('hex'));
 });
+
+test('production pending count uses the scoped versions, not every DEV migration',()=>{
+ const { spawnSync } = process.getBuiltinModule('node:child_process');
+ const rows=readProductionScope(root).production.filter(n=>n.slice(0,4)<='0093').map(n=>' '+n.slice(0,4)+' | '+n.slice(0,4)+' | ').join('\n');
+ const result=spawnSync(process.execPath,['scripts/check-migration-drift.mjs','--count-pending'],{cwd:root,input:' Local | Remote | Time (UTC)\n'+rows,encoding:'utf8',env:{...process.env,TARGET:'prod',GITHUB_OUTPUT:''}});
+ assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/pending=2/);assert.match(result.stdout,/fresh=false/);
+});
