@@ -79,3 +79,12 @@ test('pending count rejects an unknown deployment target',()=>{
  const r=spawnSync(process.execPath,['scripts/check-migration-drift.mjs','--count-pending'],{cwd:root,input:' Local | Remote | Time (UTC)\n',encoding:'utf8',env:{...process.env,TARGET:'production',GITHUB_OUTPUT:''}});
  assert.notEqual(r.status,0);assert.match(r.stderr,/Unknown migration target/);
 });
+
+test('80-version assessment keeps verified caller assertions and the full no-args seed path',()=>{
+ const t=productionTests(root,false,true);
+ assert.ok(t.some(p=>p.endsWith('/supabase/tests/096_jobs.sql')));
+ assert.ok(!t.some(p=>p.endsWith('/134_post_read_visibility_gate.sql')));
+ const ci=readFileSync(join(root,'.github/workflows/ci-backend.yml'),'utf8');
+ assert.match(ci,/BASELINE_COMPATIBILITY_80=true/);
+ assert.ok(!ci.includes('scripts/run-baseline-tests.sh "${tests[@]}"'));
+});
