@@ -1,7 +1,7 @@
 // Age-only append plan. No network or automatic publication.
 import { createHash } from 'node:crypto';
-const OLD = 'השירות מיועד לבני 13 ומעלה.';
-const NEW = 'השירות מיועד לבני 18 ומעלה.';
+import { readFileSync } from 'node:fs';
+const { old: OLD, corrected: NEW } = JSON.parse(readFileSync(new URL('../../docs/legal/age18/clauses.json', import.meta.url), 'utf8'));
 export function age18Plan(rows) {
   if (!Array.isArray(rows) || rows.length !== 2) throw Error('Expected exactly privacy and terms');
   const found = new Set();
