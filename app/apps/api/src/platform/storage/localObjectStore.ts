@@ -107,7 +107,7 @@ export class LocalObjectStore implements ObjectStore {
     const names = (await this.namesUnder(this.inside(encodeURIComponent(bucket)), ''))
       // The token is the last name of the page before: the next page is every name after it.
       .filter((name) => name.startsWith(prefix) && (options.pageToken === undefined || name > options.pageToken))
-      .sort();
+      .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
     const page = names.slice(0, options.limit);
     const entries = await Promise.all(page.map((name) => this.entryOf(bucket, name)));
     return {

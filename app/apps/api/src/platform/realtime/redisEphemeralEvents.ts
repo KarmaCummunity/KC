@@ -150,7 +150,7 @@ export class RedisEphemeralEvents extends EphemeralEvents implements OnModuleIni
       }
       for (const topic of this.hub.topicsOf('presence')) {
         const members = await this.membersOf(topic);
-        const keys = members.map((member) => member.key).sort().join(',');
+        const keys = members.map((member) => member.key).sort((a, b) => a.localeCompare(b)).join(',');
         // An instance that died sent no leave: its members drop out here when their entries expire.
         if (this.lastKnown.has(topic) && this.lastKnown.get(topic) !== keys) this.hub.deliver(topic, 'presence', { op: 'presence_state', topic, members });
         this.lastKnown.set(topic, keys);

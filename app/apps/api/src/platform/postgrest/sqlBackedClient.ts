@@ -38,7 +38,7 @@ export type InProcessFunction = (body: unknown) => Promise<{ readonly status: nu
 export type InProcessFunctions = Readonly<Record<string, InProcessFunction>>;
 
 // Never requested: the engine answers in process. It only gives the builder a base to form URLs on.
-const BASE_URL = 'http://kc-api.internal/rest/v1';
+const BASE_URL = 'https://kc-api.internal/rest/v1';
 
 function lowerCaseHeaders(headers: HeadersInit | undefined): Record<string, string> {
   const result: Record<string, string> = {};

@@ -49,7 +49,7 @@ test('scanJsTestSource still sees option markers and x-prefixed tests', () => {
   assert.ok(x.markers.some((m) => m.why.includes('x-prefix')));
 });
 
-test('regex literals and JSX text do not swallow a following it.skip', () => {
+test('regex literals and JSX text do not swallow a following skip call', () => {
   const sk = '.sk' + 'ip';
   const skip = `it${sk}('x', () => {});`;
   for (const decoy of ["const r = /'/;", "const r = /[/]'/;", 'function f(){ return /"/.test(x) }', "const el = <div>don't</div>;"]) {

@@ -125,7 +125,7 @@ export function resolveSignature(name: string, provided: readonly string[], cach
   });
   const [signature, ambiguous] = matches;
   if (!signature) {
-    const shown = [...provided].sort().join(', ');
+    const shown = [...provided].sort((a, b) => a.localeCompare(b)).join(', ');
     const searchedWith = provided.length === 0 ? 'without parameters' : `with parameters ${shown}`;
     throw new PostgrestCompatError(
       'PGRST202',
