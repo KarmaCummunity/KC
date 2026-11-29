@@ -19,3 +19,16 @@ test('existing launch surfaces and enforcement stay18+',()=>{
  assert.match(readFileSync(new URL('../app/apps/mobile/src/components/legal/legalConsentRules.ts',import.meta.url),'utf8'),/MIN_SIGNUP_AGE = 18/);
  assert.match(readFileSync(new URL('../supabase/tests/011_identity_extras.sql',import.meta.url),'utf8'),/a member under 18 is rejected/);
 });
+
+test('approved no-notice append preserves effective time, material thresholds and consents',async()=>{
+ const {age18NoNoticeSql}=await import('./legal/age18-correction.mjs');const sql=age18NoNoticeSql(age18Plan(rows()));
+ assert.match(sql,/for update/);assert.match(sql,/source changed/);assert.match(sql,/output hash mismatch/);assert.match(sql,/old.current_effective_date/);
+ assert.ok(!sql.includes('set current_effective_date'));assert.ok(!sql.includes('last_material_version'));assert.ok(!sql.includes('user_consents'));assert.ok(!sql.includes('update public.legal_document_versions'));
+});
+
+test('fresh content seed appends age-corrected versions without erasing history',()=>{
+ const csv=readFileSync(new URL('../supabase/seed/content/data/legal_document_versions.csv',import.meta.url),'utf8');
+ for(const doc of ['privacy','terms']){assert.match(csv,new RegExp('^'+doc+',1,he,','m'));assert.match(csv,new RegExp('^'+doc+',2,he,','m'));}
+ assert.equal(csv.split('השירות מיועד לבני 13 ומעלה.').length-1,2);
+ assert.equal(csv.split('השירות מיועד לבני 18 ומעלה.').length-1,2);
+});
