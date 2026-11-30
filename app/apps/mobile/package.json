@@ -78,7 +78,7 @@
     "i18next": "^23.16.0",
     "idb-keyval": "^6.2.1",
     "leaflet": "1.9.4",
-    "markdown-it": "^14.3.3",
+    "markdown-it": "^15.0.3",
     "posthog-react-native": "^4.81.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
