@@ -43,7 +43,7 @@ insert into public.posts (id, owner_id, world_slug, kind_id, post_type, directio
    '20000000-0000-4000-8000-000000000002', 'standard', 'offer', 'open', 'Blue chair', 'c1');
 insert into public.post_ride_details (post_id, origin_city_id, origin_point, dest_city_id, dest_point, departs_at, seats)
 values ('30000000-0000-4000-8000-000000000001', 'c1', 'SRID=4326;POINT(34.99 32.79)', 'c2', 'SRID=4326;POINT(34.78 32.08)',
-        '2026-12-01 06:30:00+00', 3);
+        '2036-12-01 06:30:00+00', 3);  -- far-future on purpose: rides must depart after now(); Dec = UTC+2, label stays 01.12 08:30
 
 select is(kc_private.notification_rich_args('post', '30000000-0000-4000-8000-000000000001', '{}'),
   '{"post_title": "To the beach", "route_from": "Haifa", "route_to": "Tel Aviv", "when_label": "01.12 08:30"}'::jsonb,
