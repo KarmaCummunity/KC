@@ -91,6 +91,7 @@ test('shape problems name what is wrong', () => {
   assert.match(shapeProblems(MINIMAL.replace('    Views: {', '    Vues: {')).join('\n'), /public sections are/);
   assert.match(shapeProblems(MINIMAL.replace('export type TablesInsert<T> = T\n', '')).join('\n'), /helper type TablesInsert is missing/);
   assert.match(shapeProblems(MINIMAL.replace('      users: {', '      feed_impressions_y2026m11: {')).join('\n'), /monthly partition child/);
+  assert.match(shapeProblems(MINIMAL.replace('      users: {', '      feed_impressions_2026_11: {')).join('\n'), /monthly partition child/);
   assert.match(shapeProblems('type X = 1').join('\n'), /no `export type Database` block/);
 });
 

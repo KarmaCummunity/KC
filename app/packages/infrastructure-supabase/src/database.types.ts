@@ -770,42 +770,6 @@ export type Database = {
           },
         ]
       }
-      feed_impressions_2026_11: {
-        Row: {
-          post_id: string
-          seen_at: string
-          user_id: string
-        }
-        Insert: {
-          post_id: string
-          seen_at?: string
-          user_id?: string
-        }
-        Update: {
-          post_id?: string
-          seen_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      feed_impressions_2026_12: {
-        Row: {
-          post_id: string
-          seen_at: string
-          user_id: string
-        }
-        Insert: {
-          post_id: string
-          seen_at?: string
-          user_id?: string
-        }
-        Update: {
-          post_id?: string
-          seen_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       feed_impressions_default: {
         Row: {
           post_id: string
