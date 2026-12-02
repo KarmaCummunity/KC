@@ -14,6 +14,7 @@ RUN corepack enable
 # Manifests first: the dependency layer is rebuilt only when they change.
 # The API bundles these workspace packages (they ship as TypeScript source).
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ patches/
 COPY apps/api/package.json apps/api/
 COPY packages/domain/package.json packages/domain/
 COPY packages/application/package.json packages/application/

@@ -1,0 +1,27 @@
+diff --git a/build/src/utils/npm.js b/build/src/utils/npm.js
+index 3b13756..af8eeef 100644
+--- a/build/src/utils/npm.js
++++ b/build/src/utils/npm.js
+@@ -184,12 +184,19 @@ async function extractNpmTarballAsync(stream, props) {
+     transformStream.on('data', (chunk)=>{
+         hash.update(chunk);
+     });
+-    await pipeline(stream, transformStream, (0, _tar().extract)({
++    // tar >= 8 no longer returns a writable stream from extract(); it reads the
++    // archive from the `input` option instead (patched for GHSA-25mm-r35j-6hgm).
++    const extractPromise = (0, _tar().extract)({
+         cwd,
+         filter,
+         onentry: (0, _createFileTransform.createEntryResolver)(name),
+-        strip: strip ?? 1
+-    }, fileList));
++        strip: strip ?? 1,
++        input: _stream().Readable.toWeb(transformStream)
++    }, fileList);
++    await Promise.all([
++        pipeline(stream, transformStream),
++        extractPromise
++    ]);
+     return hash.digest('hex');
+ }
+ 
