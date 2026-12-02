@@ -770,42 +770,6 @@ export type Database = {
           },
         ]
       }
-      feed_impressions_2026_11: {
-        Row: {
-          post_id: string
-          seen_at: string
-          user_id: string
-        }
-        Insert: {
-          post_id: string
-          seen_at?: string
-          user_id?: string
-        }
-        Update: {
-          post_id?: string
-          seen_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      feed_impressions_2026_12: {
-        Row: {
-          post_id: string
-          seen_at: string
-          user_id: string
-        }
-        Insert: {
-          post_id: string
-          seen_at?: string
-          user_id?: string
-        }
-        Update: {
-          post_id?: string
-          seen_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       feed_impressions_default: {
         Row: {
           post_id: string
@@ -2251,12 +2215,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -2274,12 +2238,12 @@ export type Database = {
           id?: string
           machine_id: string
           no_show_at?: string | null
-          owner_id: string
+          owner_id?: string | null
           pickup_mode?: string
           pickup_window_end?: string | null
           pickup_window_start?: string | null
           post_id: string
-          recipient_id: string
+          recipient_id?: string | null
           requested_meeting_point?: Json | null
           seats?: number
           slot_ends_at?: string | null
@@ -2297,12 +2261,12 @@ export type Database = {
           id?: string
           machine_id?: string
           no_show_at?: string | null
-          owner_id?: string
+          owner_id?: string | null
           pickup_mode?: string
           pickup_window_end?: string | null
           pickup_window_start?: string | null
           post_id?: string
-          recipient_id?: string
+          recipient_id?: string | null
           requested_meeting_point?: Json | null
           seats?: number
           slot_ends_at?: string | null
@@ -3012,7 +2976,7 @@ export type Database = {
           item_subcategory_id: string | null
           kind_id: string
           location_display_level: string
-          owner_id: string
+          owner_id: string | null
           post_type: string
           published_at: string | null
           search_vector: unknown
@@ -3044,7 +3008,7 @@ export type Database = {
           item_subcategory_id?: string | null
           kind_id: string
           location_display_level?: string
-          owner_id: string
+          owner_id?: string | null
           post_type?: string
           published_at?: string | null
           search_vector?: unknown
@@ -3076,7 +3040,7 @@ export type Database = {
           item_subcategory_id?: string | null
           kind_id?: string
           location_display_level?: string
-          owner_id?: string
+          owner_id?: string | null
           post_type?: string
           published_at?: string | null
           search_vector?: unknown
@@ -5089,12 +5053,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5125,12 +5089,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5158,12 +5122,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5190,12 +5154,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5222,12 +5186,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5258,12 +5222,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5360,12 +5324,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5392,12 +5356,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5424,12 +5388,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5470,12 +5434,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5502,12 +5466,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5534,12 +5498,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5680,12 +5644,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -5712,12 +5676,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6102,12 +6066,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6134,12 +6098,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6343,6 +6307,7 @@ export type Database = {
           owner_id: string
           post_id: string
           size_bytes: number
+          storage_bucket: string
           storage_key: string
         }[]
       }
@@ -6455,12 +6420,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6487,12 +6452,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6552,12 +6517,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null
@@ -6589,12 +6554,12 @@ export type Database = {
           id: string
           machine_id: string
           no_show_at: string | null
-          owner_id: string
+          owner_id: string | null
           pickup_mode: string
           pickup_window_end: string | null
           pickup_window_start: string | null
           post_id: string
-          recipient_id: string
+          recipient_id: string | null
           requested_meeting_point: Json | null
           seats: number
           slot_ends_at: string | null

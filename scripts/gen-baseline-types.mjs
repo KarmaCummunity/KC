@@ -113,7 +113,7 @@ export function shapeProblems(source, schemas = EXPOSED_SCHEMAS) {
     if (!source.includes(`export type ${helper}<`)) problems.push(`helper type ${helper} is missing`);
   }
   if (!/^export const Constants = \{$/m.test(source)) problems.push('Constants object is missing');
-  if (/_y\d{4}m(0[1-9]|1[0-2]): \{$/m.test(source)) problems.push('a monthly partition child table is present');
+  if (/_(?:y\d{4}m|\d{4}_)(0[1-9]|1[0-2]): \{$/m.test(source)) problems.push('a monthly partition child table is present');
   return problems;
 }
 

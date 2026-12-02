@@ -11,7 +11,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TARGETS } from './deploy-preflight.mjs';
-import { listMigrationFiles } from './check-prod-schema-mode.mjs';
+import { loadProdSchemaContext } from './check-prod-schema-mode.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PROD_REF = TARGETS.prod.ref;
@@ -173,7 +173,7 @@ async function main() {
     console.log('::error title=PROD ledger::SUPABASE_ACCESS_TOKEN is empty');
     process.exit(1);
   }
-  const repoVersions = repoVersionsFromFiles(listMigrationFiles(DEFAULT_ROOT));
+  const repoVersions = repoVersionsFromFiles(loadProdSchemaContext({ root: DEFAULT_ROOT, env: process.env }).allowed);
   const supabase = supabaseProdReader({ projectRef, token, fetchImpl: globalThis.fetch });
   const result = await inspectProdLedger({ supabase, projectRef, repoVersions });
   for (const n of result.notes) console.log(n);

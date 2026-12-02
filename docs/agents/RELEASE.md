@@ -9,7 +9,7 @@ Related: #949, #840, #841, #866. Version source of truth: [`app/VERSION`](../../
 
 | Field | Where | Who bumps |
 |---|---|---|
-| Marketing version (`MAJOR.MINOR.PATCH`) | `app/VERSION` (read by `app.config.ts` → Expo `version`) | [`bump-version-on-merge.yml`](../../.github/workflows/bump-version-on-merge.yml) on every merge to `dev`; a PR sets MINOR/MAJOR by editing the file |
+| Marketing version (`MAJOR.MINOR.PATCH`) | `app/VERSION` (read by `app.config.ts` → Expo `version`) | [`bump-version-on-merge.yml`](../../.github/workflows/bump-version-on-merge.yml) at an automatic DEV checkpoint, coalescing until 60 minutes after the preceding VERSION change regardless of queue occupancy, plus runner/check delay; no further merge or manual operation is required (D-249); a PR sets MINOR/MAJOR by editing the file |
 | iOS `buildNumber` / Android `versionCode` | EAS remote (`eas build:version:get`) with `autoIncrement` on production profile | EAS on each store-bound build |
 
 ### Patch bump (automatic)
@@ -80,3 +80,9 @@ Never `supabase db reset` against shared remotes. Never edit already-applied mig
 | TestFlight / Play **internal** dispatch | Maintainer with secrets access (agents may prepare; human triggers if policy requires) |
 | Scheduled gated dev → main → kc-prod | Owner authorized 2026-11-19; mandatory gates and current #2509 safety hold still apply |
 | Public store review/publication, manual main/prod actions | **Nave**, separate approval |
+
+### Exact iOS upload proof for automatic review qualification
+
+The qualification CLI requires one successful `Record exact PROD iOS upload` job and proof step from the selected upload run. It reads only that job's bounded log, extracts one anchored candidate marker, and matches PROD backend, source SHA and build number. A green wrapper, failed/skipped job, echoed command, unavailable log or ambiguous/mismatched proof cannot qualify. Android failure does not invalidate independent iOS success.
+
+Regression coverage: `node --test scripts/asc-*.test.mjs` includes the actual qualification entrypoint with local git fixtures and mocked read-only API results. Tests do not upload, submit, publish or establish physical-device acceptance. Existing source ancestry, reviewed notes, exact physical candidate and manual release gates remain required.

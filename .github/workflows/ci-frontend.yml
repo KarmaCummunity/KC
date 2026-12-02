@@ -52,6 +52,12 @@ jobs:
       - name: Unit tests with coverage
         run: pnpm test:coverage
 
+      # The new API packages emit package-relative source paths. Prefix only
+      # their lcov SF records so similarly named src files cannot be confused.
+      - name: Normalize API coverage source paths
+        working-directory: .
+        run: node scripts/normalize-api-lcov.mjs
+
       - name: Upload coverage for SonarCloud
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -64,6 +70,8 @@ jobs:
             app/packages/infrastructure-supabase/coverage/
             app/packages/ui/coverage/
             app/apps/mobile/coverage/
+            app/apps/api/coverage/
+            app/packages/infrastructure-api/coverage/
 
   checks:
     name: typecheck · lint

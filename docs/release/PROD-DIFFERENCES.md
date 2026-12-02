@@ -96,3 +96,7 @@ The current per-project values are read in the admin portal; they are not copied
 - `cloudflare-dev` and `cloudflare-prod` define `EXPO_PUBLIC_ENVIRONMENT` both as a secret and as a variable; `deploy-web.yml` reads only the secret. The variable is redundant and can mislead an operator.
 - `docs/SSOT/ENVIRONMENTS.md` says the store credentials are repository-level (`TD-227`); `ASC_API_KEY_*`, iOS signing and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` now live only in the `mobile-store` environment (repo level keeps `EXPO_TOKEN`).
 - The nightly profile sets `EXPO_PUBLIC_ENVIRONMENT=development`, so a nightly binary sent to App Review also has launch surfaces (email sign-in, WhatsApp bot, payments) defaulting ON before sign-in and tester worlds active. For review, submit a `production`-profile build.
+
+## 8. Explicit launch production inputs
+
+Both branches keep the same git tree. Production migration/function deployment selects the byte-bound inputs in `supabase/release/production-scope.json`; DEV retains the complete migration tree. See `supabase/release/README.md` for deferred effects, prior-policy tests and the future out-of-order migration constraint. This is a release-safety preparation, not production deployment authority or native qualification.
