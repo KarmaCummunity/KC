@@ -1,0 +1,115 @@
+# Submit an ALREADY BUILT production AAB to the Google Play INTERNAL track.
+#
+# Why: the PROD store build waits for the EAS build inside one 90-minute job.
+# When the EAS queue is long (two runs on 2026-12-02 waited out the timeout
+# while the builds themselves later succeeded), the AAB exists but was never
+# submitted. This workflow only runs `eas submit` for that existing build. It
+# never builds, never promotes beyond the internal track (eas.json
+# submit.production.android track is "internal") and spends no EAS build
+# minutes.
+#
+# Manual dispatch from dev or main only. Fail closed: the EAS build must be an
+# Android build of the `production` profile, finished, with the expected
+# commit and versionCode. Runs in the `mobile-store` environment.
+name: Play submit existing build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: EAS build id (UUID) of the finished Android production AAB
+        type: string
+        required: true
+      expected_sha:
+        description: 40-character commit the build must come from
+        type: string
+        required: true
+      expected_version_code:
+        description: Android versionCode the build must carry
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # Same eas-cli pin as play-internal.yml; bump together.
+  EAS_CLI_VERSION: 24.12.1
+
+jobs:
+  submit:
+    name: Submit existing AAB to Play internal
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: mobile-store
+    concurrency:
+      group: play-submit-existing
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: app/apps/mobile
+    steps:
+      - name: Validate inputs
+        working-directory: .
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_VC: ${{ inputs.expected_version_code }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$REF_NAME" in dev|main) ;; *) echo "::error::Run from dev or main only"; exit 1;; esac
+          printf '%s' "$BUILD_ID" | grep -Eq '^[0-9a-f-]{36}$' || { echo "::error::build_id must be a UUID"; exit 1; }
+          printf '%s' "$EXPECTED_SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::expected_sha must be 40 hex chars"; exit 1; }
+          printf '%s' "$EXPECTED_VC" | grep -Eq '^[0-9]+$' || { echo "::error::expected_version_code must be a number"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: app
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Install EAS CLI
+        run: npm install -g "eas-cli@$EAS_CLI_VERSION" --ignore-scripts
+
+      - name: Verify the EAS build, then submit it to Play internal
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ vars.KC_EAS_PROJECT_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          BUILD_ID: ${{ inputs.build_id }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_VC: ${{ inputs.expected_version_code }}
+        run: |
+          set -euo pipefail
+          for n in EXPO_TOKEN EAS_PROJECT_ID GOOGLE_PLAY_SERVICE_ACCOUNT_JSON; do
+            [ -n "${!n:-}" ] || { echo "::error::missing $n (repo or mobile-store environment)"; exit 1; }
+          done
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" | jq -e '.type == "service_account" and (.client_email|length>0)' >/dev/null \
+            || { echo "::error::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not a valid service account JSON"; exit 1; }
+          eas build:view "$BUILD_ID" --json > build.json
+          jq '{id,platform,status,buildProfile,gitCommitHash,appVersion,appBuildVersion}' build.json
+          [ "$(jq -r .platform build.json)" = ANDROID ] || { echo "::error::not an Android build"; exit 1; }
+          [ "$(jq -r .status build.json)" = FINISHED ] || { echo "::error::build is not FINISHED"; exit 1; }
+          [ "$(jq -r .buildProfile build.json)" = production ] || { echo "::error::build profile is not production"; exit 1; }
+          [ "$(jq -r .gitCommitHash build.json)" = "$EXPECTED_SHA" ] || { echo "::error::build commit does not match expected_sha"; exit 1; }
+          [ "$(jq -r .appBuildVersion build.json)" = "$EXPECTED_VC" ] || { echo "::error::versionCode does not match"; exit 1; }
+          umask 077
+          # Path must match eas.json submit.production.android.serviceAccountKeyPath (gitignored).
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" > ./google-play-service-account.json
+          eas submit --platform android --profile production --id "$BUILD_ID" --non-interactive
+          echo "**Android to Play internal: submitted** existing build $BUILD_ID (versionCode $EXPECTED_VC, $EXPECTED_SHA)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove key file
+        if: always()
+        run: rm -f ./google-play-service-account.json
