@@ -78,7 +78,7 @@ jobs:
           [ "${#PROD_COPY_ID_KEY}" -ge 32 ] || { echo "::error::PROD_COPY_ID_KEY is missing or shorter than 32 characters (supabase-prod environment)."; exit 1; }
           [[ "$AGE_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]] || { echo "::error::PROD_COPY_AGE_RECIPIENT is missing or is not an age public key (age1...)."; exit 1; }
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
 
